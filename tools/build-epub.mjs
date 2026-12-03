@@ -48,7 +48,7 @@ const META = {
   publishedLong: "June 16, 2026", // display form for the title page
   // Catalog copy for store ingestion (Apple Books / Google Play / Kobo / Kindle).
   description:
-    "A free book in twelve chapters arguing that the world is, underneath, " +
+    "A book in twelve chapters arguing that the world is, underneath, " +
     "made of information. A literary tour of modern physics — from black-body " +
     "radiation and the quantum to thermodynamics, computation, and the cosmos — " +
     "written for the curious reader, not the specialist.",

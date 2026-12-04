@@ -43,12 +43,6 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# The share card changes rarely; let it cache for a week.
-[[headers]]
-  for = "/og-image.png"
-  [headers.values]
-    Cache-Control = "public, max-age=604800"
-
 # Service worker: never cache it, so clients pick up updates promptly; allow
 # root scope so it can control the whole site.
 [[headers]]
@@ -72,3 +66,20 @@
   to = "https://everythingthatglows.com/:splat"
   status = 301
   force = true
+
+# Images and audio change rarely (republishing replaces them); cache for a
+# week instead of revalidating on every visit.
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*.mp3"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

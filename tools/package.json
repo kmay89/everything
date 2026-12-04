@@ -11,6 +11,7 @@
     "prepare:cover": "node prepare-cover.mjs",
     "build:social": "node build-social.mjs",
     "build:fonts": "node build-fonts.mjs",
+    "export:notebooklm": "node export-notebooklm.mjs",
     "all": "node check-html.mjs && node build-epub.mjs && node check-epub-apple.mjs"
   },
   "dependencies": {

@@ -37,6 +37,18 @@ syntax linting cannot see. It also verifies, for `read.html`:
 
 It exits non-zero on any failure, so it gates CI.
 
+## NotebookLM export
+
+```sh
+node export-notebooklm.mjs   # → tools/dist/notebooklm/
+```
+
+Writes one clean plain-text file per chapter (plus the foreword and an
+`all-chapters.txt`) for pasting or uploading into NotebookLM as podcast sources.
+Citation markers and reader chrome are dropped, equations become their LaTeX
+source, and figures become a `[Figure: …]` note. Each chapter's Sources list is
+written separately under `sources/`.
+
 ## EPUB export
 
 ```sh

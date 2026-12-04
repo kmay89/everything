@@ -83,3 +83,10 @@
   for = "/*.mp3"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# The teaser film (served with Range requests straight from the network — the
+# service worker lets video bypass its cache); cache it for a week like the rest.
+[[headers]]
+  for = "/*.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

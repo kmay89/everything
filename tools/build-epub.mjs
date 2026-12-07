@@ -43,7 +43,7 @@ const META = {
   creator: "Karl Meves",
   language: "en",
   rights: "© 2026 Karl Meves. All rights reserved.",
-  publisher: "Errerlabs",
+  publisher: "ERRERLabs",
   published: "2026-06-16",        // ISO publication date (dc:date)
   publishedLong: "June 16, 2026", // display form for the title page
   // Catalog copy for store ingestion (Apple Books / Google Play / Kobo / Kindle).

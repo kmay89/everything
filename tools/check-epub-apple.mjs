@@ -227,7 +227,7 @@ function checkEdition(ed) {
     ["dc:language", /<dc:language>[a-z]{2}/i],
     ["dc:publisher", /<dc:publisher>[^<]+<\/dc:publisher>/],
     ["dc:description", /<dc:description>[^<]{50,}<\/dc:description>/],
-    ["unique UUID identifier", /<dc:identifier[^>]*>urn:uuid:[0-9a-fA-F-]{36}<\/dc:identifier>/],
+    ["unique identifier (ISBN or UUID)", /<dc:identifier[^>]*>(urn:uuid:[0-9a-fA-F-]{36}|urn:isbn:97[89]\d{10})<\/dc:identifier>/],
     ["dcterms:modified", /property="dcterms:modified">\d{4}-\d{2}-\d{2}T[\d:]+Z</],
   ];
   const missing = meta.filter(([, re]) => !re.test(opf)).map(([k]) => k);

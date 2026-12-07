@@ -43,7 +43,10 @@ const META = {
   creator: "Karl Meves",
   language: "en",
   rights: "© 2026 Karl Meves. All rights reserved.",
-  publisher: "Errerlabs",
+  // ISBN for the store (MathML) edition, registered with Bowker. The Kindle
+  // edition gets no ISBN (Amazon assigns its own ASIN) and keeps a UUID.
+  isbn: "978-0-9981904-1-9",
+  publisher: "ERRERLabs",
   published: "2026-06-16",        // ISO publication date (dc:date)
   publishedLong: "June 16, 2026", // display form for the title page
   // Catalog copy for store ingestion (Apple Books / Google Play / Kobo / Kindle).
@@ -145,7 +148,71 @@ function extractFigureCss(text) {
   })(text, "");
   return resolveVars(rules.join("\n"), TOKENS);
 }
-const figureCss = extractFigureCss(styleText);
+
+// Theme-safe figure colors for ebook readers. The figure rules above are
+// resolved to the light theme's ink (near-black), but ebook readers have their
+// own dark / night themes: Apple Books, for instance, recolors SVG *text* for
+// night mode but leaves strokes alone, so near-black axes and dashed curves
+// vanish on a black page. Here every non-text stroke (and every solid,
+// non-paper fill such as an arrowhead) is flattened to the color it shows on a
+// white page, then nudged in lightness just enough to keep a minimum contrast
+// against BOTH a white and a black page (3:1; 2:1 for deliberately faint
+// "ghost" strokes), so figures read in light, sepia, gray and night themes
+// without relying on any reader's theme hooks. Hue is preserved. Text rules
+// (those that set a font) are left to the reader's own theming.
+function themeSafeFigureCss(css) {
+  const lum = ([r, g, b]) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const hex = (s) => {
+    s = s.replace("#", "");
+    if (s.length === 3) s = [...s].map((c) => c + c).join("");
+    return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+  };
+  const parse = (v) => {
+    v = v.trim();
+    let m = v.match(/^color-mix\(\s*in srgb\s*,\s*(#[0-9a-f]{3,6})\s+([\d.]+)%\s*,\s*transparent\s*\)$/i);
+    if (m) return { rgb: hex(m[1]), a: parseFloat(m[2]) / 100 };
+    m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) return { rgb: hex(v), a: 1 };
+    m = v.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
+    if (m) return { rgb: [m[1], m[2], m[3]].map(Number), a: m[4] == null ? 1 : Number(m[4]) };
+    return null;
+  };
+  const mix = (c, t, k) => c.map((v, i) => v + (t[i] - v) * k);
+  const toHex = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+  const safe = (val, prop) => {
+    const p = parse(val);
+    if (!p) return val;
+    if (prop === "fill" && p.a < 0.3) return val; // a faint tint: leave it
+    let c = mix([255, 255, 255], p.rgb, p.a); // how it looks on a white page
+    if (prop === "fill" && lum(c) > 0.8) return val; // paper-colored hollow
+    const k = p.a < 0.35 ? 2 : 3;
+    const lo = 0.05 * k - 0.05, hi = 1.05 / k - 0.05;
+    const L = lum(c);
+    if (L < lo || L > hi) {
+      const target = L < lo ? [255, 255, 255] : [0, 0, 0];
+      const goal = L < lo ? lo : hi;
+      let a = 0, b = 1;
+      for (let i = 0; i < 24; i++) {
+        const m = (a + b) / 2;
+        const Lm = lum(mix(c, target, m));
+        if ((L < lo) ? Lm < goal : Lm > goal) a = m; else b = m;
+      }
+      c = mix(c, target, b);
+    }
+    return toHex(c);
+  };
+  return css.replace(/([^{}]*)\{([^{}]*)\}/g, (rule, sel, body) => {
+    if (!/\.dia-/.test(sel) || /font-(family|size|weight)/.test(body)) return rule;
+    const nb = body.replace(/(^|;)\s*(stroke|fill)\s*:\s*([^;]+)/g, (d, lead, prop, val) =>
+      `${lead}${prop}:${safe(val, prop)}`);
+    return `${sel}{${nb}}`;
+  });
+}
+const figureCss = themeSafeFigureCss(extractFigureCss(styleText));
+
 
 /* --------------------------------------------------------------- mathjax --- */
 // Both editions render from each equation's LaTeX source (the KaTeX
@@ -300,7 +367,7 @@ function coverDoc() {
   return xhtmlDoc(META.title, `<section epub:type="cover" class="cover">\n${svg}\n</section>`, "cover");
 }
 
-function titlepageDoc() {
+function titlepageDoc(isbn) {
   const lede = doc.querySelector("header.titlepage .lede");
   const ledeHtml = lede ? serializeChildren(lede.cloneNode(true)) : "";
   const prism = `<svg xmlns="http://www.w3.org/2000/svg" class="cover-prism-art" viewBox="0 0 360 130" role="img" aria-label="A prism splitting a beam of white light into a spectrum.">
@@ -319,7 +386,9 @@ function titlepageDoc() {
     (ledeHtml ? `<p class="lede">${ledeHtml}</p>\n` : "") +
     `<p class="byline">${esc(META.creator)}</p>\n` +
     `<p class="imprint">Published by ${esc(META.publisher)} &#183; First published ${esc(META.publishedLong)}</p>\n` +
-    `<p class="copyright">${esc(META.rights)}</p>\n</section>`;
+    `<p class="copyright">${esc(META.rights)}</p>\n` +
+    (isbn ? `<p class="copyright">ISBN ${esc(isbn)} (EPUB)</p>\n` : "") +
+    `</section>`;
   return xhtmlDoc(META.title, body, "frontmatter");
 }
 
@@ -424,6 +493,7 @@ blockquote{margin:1.2em 1.4em;color:${TOKENS.muted || "#5f5d57"};font-style:ital
 .sources-section h2,.sources-section h3{font-size:1em;letter-spacing:.08em;text-transform:uppercase;
   color:${TOKENS.faint || "#8a877e"}}
 ol,ul{padding-left:1.4em}
+ol.sources{padding-left:2.7em}
 li{margin:.2em 0}
 /* equations */
 .eq{display:block;margin:1.1em 0;text-align:center;overflow-x:auto}
@@ -488,7 +558,7 @@ function buildEdition(mode, fileName, idSuffix) {
   };
 
   pushDoc("xhtml/cover.xhtml", coverDoc(), "cover", null);
-  pushDoc("xhtml/titlepage.xhtml", titlepageDoc(), "titlepage", null);
+  pushDoc("xhtml/titlepage.xhtml", titlepageDoc(mode === "mathml" ? META.isbn : null), "titlepage", null);
 
   const foreword = doc.querySelector("section.foreword");
   if (foreword) {
@@ -540,7 +610,9 @@ function buildEdition(mode, fileName, idSuffix) {
   });
 
   // package.opf
-  const uid = "urn:uuid:" + deterministicUuid(META.title + "|" + idSuffix);
+  const uid = mode === "mathml" && META.isbn
+    ? "urn:isbn:" + META.isbn.replace(/-/g, "")
+    : "urn:uuid:" + deterministicUuid(META.title + "|" + idSuffix);
   const modified = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   const manifestItems = files
     .filter((f) => !f.noManifest && f.id)

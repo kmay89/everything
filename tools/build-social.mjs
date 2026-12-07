@@ -51,7 +51,7 @@ function renderPng(svg, w) {
 </g>
 <rect x="${tx}" y="372" width="300" height="6" rx="3" fill="url(#rule)"/>
 <text x="${tx}" y="452" font-family="${SANS}" font-size="30" fill="#b7b3aa">Free to read in your browser.</text>
-<text x="${tx}" y="512" font-family="${SANS}" font-size="28" letter-spacing="2" fill="#8f8b82">Karl Meves  ·  Errerlabs</text>
+<text x="${tx}" y="512" font-family="${SANS}" font-size="28" letter-spacing="2" fill="#8f8b82">Karl Meves  ·  ERRERLabs</text>
 <text x="${tx}" y="566" font-family="${SANS}" font-size="25" letter-spacing="1" fill="#6f6b62">everythingthatglows.com</text>
 </svg>`;
   const r = renderPng(svg, W);

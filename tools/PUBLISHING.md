@@ -24,7 +24,7 @@ Two EPUB editions ship from [`build-epub.mjs`](build-epub.mjs) into `tools/dist/
 each store's metadata form is already answered by the file itself:
 
 - **Title / author / publisher** — `Everything That Glows` · Karl Meves
-  (`aut`, sorted *Meves, Karl*) · Errerlabs.
+  (`aut`, sorted *Meves, Karl*) · ERRERLabs.
 - **Identifier** — a stable `urn:uuid:` (deterministic from the title). This is
   fine for stores that assign their own ID. If you buy ISBNs, set them per
   edition (see "ISBNs" below).

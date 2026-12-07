@@ -99,7 +99,7 @@ manager, and no dependencies.
 - `cover-web.jpg` — a lighter 440×660 web thumbnail of the cover (≈2× its 200px display size),
   shown in the landing page's "Take it with you" panel.
 - `og-image.jpg` — the 1200×630 Open Graph / Twitter share card: the cover beside the thesis,
-  with **Karl Meves · Errerlabs**. `cover-web.jpg` and `og-image.jpg` are both regenerated from
+  with **Karl Meves · ERRERLabs**. `cover-web.jpg` and `og-image.jpg` are both regenerated from
   `cover.jpg` by `cd tools && node build-social.mjs`.
 - `README.md` — repo-facing description, written in the book's voice.
 - `netlify.toml` — static deploy config: publishes the root (no build command),
@@ -163,9 +163,9 @@ rasterizer approach (zlib + struct, supersampled) — see the session history fo
 - **Editing the landing page** means editing `index.html`. It deliberately reuses the book's
   exact design tokens, prism artwork, and cover animation so the two pages feel like one work.
   The donation button and footer link point to GitHub Sponsors / profile (`kmay89`).
-- **Author / publisher**: the book is **by Karl Meves**, **published by Errerlabs** (contact
+- **Author / publisher**: the book is **by Karl Meves**, **published by ERRERLabs** (contact
   `errerlabs@gmail.com`). Keep that split consistent across the site footers, the JSON-LD
-  (`author` = Person Karl Meves, `publisher` = Organization Errerlabs), and the EPUB metadata
+  (`author` = Person Karl Meves, `publisher` = Organization ERRERLabs), and the EPUB metadata
   (`dc:creator` / `dc:publisher` in `tools/build-epub.mjs`) and title page.
 - **Reading typeface**: the body serif is **Literata** (SIL OFL), embedded in `read.html` as
   inline base64 woff2 (`/*ETG-FONTS-START*/…/*ETG-FONTS-END*/` in the `<style>`; latin +

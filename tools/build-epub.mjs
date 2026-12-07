@@ -43,6 +43,9 @@ const META = {
   creator: "Karl Meves",
   language: "en",
   rights: "© 2026 Karl Meves. All rights reserved.",
+  // ISBN for the store (MathML) edition, registered with Bowker. The Kindle
+  // edition gets no ISBN (Amazon assigns its own ASIN) and keeps a UUID.
+  isbn: "978-0-9981904-1-9",
   publisher: "ERRERLabs",
   published: "2026-06-16",        // ISO publication date (dc:date)
   publishedLong: "June 16, 2026", // display form for the title page
@@ -364,7 +367,7 @@ function coverDoc() {
   return xhtmlDoc(META.title, `<section epub:type="cover" class="cover">\n${svg}\n</section>`, "cover");
 }
 
-function titlepageDoc() {
+function titlepageDoc(isbn) {
   const lede = doc.querySelector("header.titlepage .lede");
   const ledeHtml = lede ? serializeChildren(lede.cloneNode(true)) : "";
   const prism = `<svg xmlns="http://www.w3.org/2000/svg" class="cover-prism-art" viewBox="0 0 360 130" role="img" aria-label="A prism splitting a beam of white light into a spectrum.">
@@ -383,7 +386,9 @@ function titlepageDoc() {
     (ledeHtml ? `<p class="lede">${ledeHtml}</p>\n` : "") +
     `<p class="byline">${esc(META.creator)}</p>\n` +
     `<p class="imprint">Published by ${esc(META.publisher)} &#183; First published ${esc(META.publishedLong)}</p>\n` +
-    `<p class="copyright">${esc(META.rights)}</p>\n</section>`;
+    `<p class="copyright">${esc(META.rights)}</p>\n` +
+    (isbn ? `<p class="copyright">ISBN ${esc(isbn)} (EPUB)</p>\n` : "") +
+    `</section>`;
   return xhtmlDoc(META.title, body, "frontmatter");
 }
 
@@ -553,7 +558,7 @@ function buildEdition(mode, fileName, idSuffix) {
   };
 
   pushDoc("xhtml/cover.xhtml", coverDoc(), "cover", null);
-  pushDoc("xhtml/titlepage.xhtml", titlepageDoc(), "titlepage", null);
+  pushDoc("xhtml/titlepage.xhtml", titlepageDoc(mode === "mathml" ? META.isbn : null), "titlepage", null);
 
   const foreword = doc.querySelector("section.foreword");
   if (foreword) {
@@ -605,7 +610,9 @@ function buildEdition(mode, fileName, idSuffix) {
   });
 
   // package.opf
-  const uid = "urn:uuid:" + deterministicUuid(META.title + "|" + idSuffix);
+  const uid = mode === "mathml" && META.isbn
+    ? "urn:isbn:" + META.isbn.replace(/-/g, "")
+    : "urn:uuid:" + deterministicUuid(META.title + "|" + idSuffix);
   const modified = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   const manifestItems = files
     .filter((f) => !f.noManifest && f.id)
